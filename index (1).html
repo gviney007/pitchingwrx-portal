@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PitchingWRX Athlete Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@300;400;500;600&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0f12;
+  --surface:#161a20;
+  --surface2:#1c2129;
+  --surface3:#222831;
+  --border:#ffffff10;
+  --border2:#ffffff1e;
+  --border3:#ffffff30;
+  --text:#f2f4f7;
+  --muted:#8a95a3;
+  --subtle:#343d48;
+  --orange:#f97316;
+  --orange2:#fb923c;
+  --orange-dim:#f9731618;
+  --orange-border:#f9731630;
+  --green:#22c55e;
+  --green-dim:#22c55e15;
+  --blue:#38bdf8;
+  --blue-dim:#38bdf815;
+  --red:#f87171;
+  --amber:#fbbf24;
+  --display:'Barlow Condensed',sans-serif;
+  --body:'Barlow',sans-serif;
+  --semi:'Barlow Semi Condensed',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;min-height:100vh;overscroll-behavior:none}
+
+/* ── VIEWS ── */
+.view{display:none;min-height:100vh}
+.view.active{display:block}
+
+/* ── SHARED ── */
+.label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:var(--semi);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem}
+.card + .card{margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 20px;border-radius:10px;font-family:var(--semi);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .15s;letter-spacing:.02em}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-orange:hover{background:var(--orange2)}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--border3);color:var(--text);background:var(--surface2)}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:8px}
+.btn-danger{background:transparent;border:1px solid #f8717130;color:var(--red)}
+.btn-danger:hover{background:#f8717115}
+.btn-block{width:100%}
+.field{margin-bottom:.85rem}
+.field label{display:block;font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;font-family:var(--semi);font-weight:600;margin-bottom:.4rem}
+.field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:11px 14px;color:var(--text);font-family:var(--body);font-size:14px;outline:none;transition:border .18s;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim)}
+.field textarea{resize:vertical;min-height:80px;line-height:1.55}
+.field select option{background:var(--surface2)}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+.err{font-size:12px;color:var(--red);margin-top:.4rem;font-family:var(--semi)}
+.divider{height:1px;background:var(--border);margin:1.25rem 0}
+
+/* ── LOGIN ── */
+#view-login{display:flex;align-items:center;justify-content:center;padding:1rem}
+.login-box{width:100%;max-width:360px;padding:2rem 1.75rem}
+.login-logo-wrap{margin-bottom:2rem;text-align:center}
+.login-wordmark{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:.06em;color:var(--text)}
+.login-wordmark span{color:var(--orange)}
+.login-tagline{font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;font-family:var(--semi);margin-top:.3rem}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.75rem}
+.login-title{font-family:var(--display);font-size:22px;font-weight:600;margin-bottom:.3rem;letter-spacing:.03em}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem}
+
+/* ── PORTAL (athlete view) ── */
+.portal-header{background:linear-gradient(180deg,#0d0f12 0%,#111418 100%);border-bottom:1px solid var(--border);padding:1.25rem 1.25rem 0;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+.portal-top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.portal-wordmark{font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:.06em}
+.portal-wordmark span{color:var(--orange)}
+.portal-tabs{display:flex;gap:0;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;margin:0 -1.25rem;padding:0 1.25rem}
+.portal-tabs::-webkit-scrollbar{display:none}
+.ptab{font-family:var(--semi);font-size:13px;font-weight:600;color:var(--muted);padding:.6rem .9rem;border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;transition:all .15s;letter-spacing:.02em}
+.ptab.active{color:var(--orange);border-bottom-color:var(--orange)}
+.portal-body{padding:1.25rem}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* athlete hero card */
+.hero-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;top:0;right:0;width:120px;height:120px;background:radial-gradient(circle at top right,var(--orange-dim) 0%,transparent 70%);pointer-events:none}
+.hero-initials{width:52px;height:52px;border-radius:14px;background:var(--orange-dim);border:1px solid var(--orange-border);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:20px;font-weight:700;color:var(--orange);margin-bottom:.9rem;letter-spacing:.05em}
+.hero-name{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:.04em;line-height:1}
+.hero-meta{font-size:13px;color:var(--muted);margin-top:.35rem;font-family:var(--semi)}
+.status-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;font-family:var(--semi);padding:4px 10px;border-radius:20px;margin-top:.75rem;letter-spacing:.04em}
+.badge-green{background:var(--green-dim);color:var(--green);border:1px solid #22c55e30}
+.badge-orange{background:var(--orange-dim);color:var(--orange);border:1px solid var(--orange-border)}
+.badge-blue{background:var(--blue-dim);color:var(--blue);border:1px solid #38bdf830}
+
+/* stat pills */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:1rem}
+.stat-pill{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem}
+.stat-val{font-family:var(--display);font-size:28px;font-weight:700;color:var(--text);letter-spacing:.03em;line-height:1}
+.stat-val span{font-size:14px;color:var(--muted);font-family:var(--semi);font-weight:500;margin-left:2px}
+.stat-lbl{font-size:11px;color:var(--muted);font-family:var(--semi);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:.3rem}
+
+/* velo chart */
+.velo-section{}
+.velo-entry{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.velo-entry:last-child{border-bottom:none;padding-bottom:0}
+.velo-date{font-family:var(--semi);font-size:12px;color:var(--muted);width:72px;flex-shrink:0}
+.velo-bar-wrap{flex:1;height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.velo-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--orange),var(--orange2));transition:width .5s ease}
+.velo-num{font-family:var(--display);font-size:16px;font-weight:600;color:var(--orange);width:50px;text-align:right;flex-shrink:0;letter-spacing:.03em}
+.velo-peak-strip{display:flex;gap:1rem;margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--border)}
+.peak-item{flex:1;text-align:center}
+.peak-val{font-family:var(--display);font-size:22px;font-weight:700;color:var(--orange);letter-spacing:.04em}
+.peak-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-family:var(--semi);font-weight:600;margin-top:.15rem}
+
+/* focus */
+.focus-entry{margin-bottom:.85rem}
+.focus-entry:last-child{margin-bottom:0}
+.focus-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem}
+.focus-name{font-family:var(--semi);font-size:14px;font-weight:500}
+.focus-pct{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.04em}
+.focus-track{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.focus-fill{height:100%;border-radius:3px;transition:width .6s ease}
+
+/* drills */
+.drill-entry{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--border)}
+.drill-entry:last-child{border-bottom:none;padding-bottom:0}
+.drill-pip{width:7px;height:7px;border-radius:50%;background:var(--orange);flex-shrink:0;margin-top:5px}
+.drill-main{}
+.drill-text{font-size:14px;line-height:1.4;font-family:var(--semi);font-weight:500}
+.drill-tag{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* notes */
+.note-quote{font-size:14px;line-height:1.75;color:#cdd5e0;font-style:italic;position:relative;padding-left:1rem;border-left:2px solid var(--orange)}
+.note-sig{font-size:12px;color:var(--muted);margin-top:.85rem;font-family:var(--semi);display:flex;align-items:center;gap:6px}
+.note-dot{width:5px;height:5px;border-radius:50%;background:var(--orange);display:inline-block}
+
+/* session log */
+.session-entry{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.session-entry:last-child{border-bottom:none;padding-bottom:0}
+.session-date{font-family:var(--semi);font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;width:68px;flex-shrink:0;padding-top:2px}
+.session-text{font-size:13px;line-height:1.55;color:var(--text)}
+
+/* empty */
+.empty-state{padding:2rem 0;text-align:center}
+.empty-icon{font-size:32px;margin-bottom:.75rem;opacity:.3}
+.empty-text{font-size:13px;color:var(--muted)}
+
+/* ── DASHBOARD ── */
+.dash-header{background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.dash-wordmark{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:.05em}
+.dash-wordmark span{color:var(--orange)}
+.dash-body{padding:1.25rem;max-width:680px;margin:0 auto}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem}
+.athlete-list{display:flex;flex-direction:column;gap:8px}
+.ath-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.25rem;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px}
+.ath-card:hover{border-color:var(--border3)}
+.ath-card.selected{border-color:var(--orange);background:var(--orange-dim)}
+.ath-init{width:40px;height:40px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:15px;font-weight:700;color:var(--muted);flex-shrink:0;letter-spacing:.05em}
+.ath-card.selected .ath-init{background:var(--orange-dim);color:var(--orange)}
+.ath-info{flex:1;min-width:0}
+.ath-name{font-family:var(--semi);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ath-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.ath-arrow{color:var(--subtle);font-size:18px}
+
+/* editor */
+.editor-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem;margin-top:10px}
+.editor-athlete-name{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:.04em;margin-bottom:1.25rem}
+.editor-section{margin-bottom:1.5rem}
+.editor-section-title{font-family:var(--semi);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between}
+
+/* inline row inputs */
+.row-inputs{display:flex;flex-direction:column;gap:7px}
+.row-item{display:flex;gap:8px;align-items:flex-start}
+.row-item input,.row-item textarea{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:9px 11px;color:var(--text);font-family:var(--body);font-size:13px;outline:none;transition:border .18s}
+.row-item input:focus,.row-item textarea:focus{border-color:var(--orange)}
+.row-item textarea{resize:vertical;min-height:58px;line-height:1.5}
+.ri-wide{flex:2}
+.ri-narrow{width:70px;flex-shrink:0}
+.ri-med{flex:1}
+.ri-date{width:100px;flex-shrink:0}
+.rm-btn{width:30px;height:36px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--subtle);cursor:pointer;font-size:20px;flex-shrink:0;border-radius:6px;transition:color .15s;padding:0;line-height:1}
+.rm-btn:hover{color:var(--red)}
+.add-row-btn{width:100%;background:none;border:1px dashed var(--border2);color:var(--muted);border-radius:9px;padding:8px;font-family:var(--semi);font-size:13px;cursor:pointer;transition:all .15s;margin-top:6px}
+.add-row-btn:hover{border-color:var(--orange);color:var(--orange)}
+
+/* url strip */
+.url-strip{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.7rem 1rem;display:flex;align-items:center;gap:8px;margin-top:.6rem}
+.url-text{font-family:'Courier New',monospace;font-size:11px;color:var(--blue);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.url-copy-btn{font-family:var(--semi);font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;flex-shrink:0;transition:color .15s}
+.url-copy-btn:hover{color:var(--text)}
+
+/* new athlete */
+.new-ath-panel{background:var(--surface);border:1px solid var(--orange-border);border-radius:16px;padding:1.25rem;margin-bottom:10px}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--orange);color:#fff;padding:10px 22px;border-radius:22px;font-family:var(--semi);font-size:13px;font-weight:600;transition:transform .3s ease;z-index:100;white-space:nowrap;letter-spacing:.03em}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* loading */
+.loading{display:flex;align-items:center;justify-content:center;min-height:60vh;flex-direction:column;gap:1rem}
+.spinner{width:32px;height:32px;border:2px solid var(--border2);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:13px;color:var(--muted);font-family:var(--semi)}
+
+/* scroll */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--subtle);border-radius:2px}
+
+/* mobile safe area */
+.portal-body,.dash-body{padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))}
+
+@media(min-width:600px){
+  .stat-row{grid-template-columns:repeat(3,1fr)}
+  .row-item input,.row-item textarea{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ════ LOGIN ════ -->
+<div id="view-login" class="view active">
+  <div class="login-box">
+    <div class="login-logo-wrap">
+      <div class="login-wordmark">PITCHING<span>WRX</span></div>
+      <div class="login-tagline">Coach Dashboard</div>
+    </div>
+    <div class="login-card">
+      <div class="login-title">Welcome back</div>
+      <div class="login-sub">Sign in to manage your athletes</div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="pw-input" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+      <div id="pw-err" class="err" style="display:none">Incorrect password. Try again.</div>
+      <button class="btn btn-orange btn-block" style="margin-top:.5rem" onclick="doLogin()">Sign in</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ATHLETE PORTAL ════ -->
+<div id="view-portal" class="view">
+  <div class="portal-header">
+    <div class="portal-top-bar">
+      <div class="portal-wordmark">PITCHING<span>WRX</span></div>
+      <div id="p-updated" style="font-size:11px;color:var(--muted);font-family:var(--semi)"></div>
+    </div>
+    <div class="portal-tabs" id="portal-tabs"></div>
+  </div>
+  <div class="portal-body" id="portal-body">
+    <div class="loading"><div class="spinner"></div><div class="loading-text">Loading...</div></div>
+  </div>
+</div>
+
+<!-- ════ DASHBOARD ════ -->
+<div id="view-dash" class="view">
+  <div class="dash-header">
+    <div class="dash-wordmark">PITCHING<span>WRX</span></div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Sign out</button>
+  </div>
+  <div class="dash-body">
+    <div style="margin-bottom:1.5rem">
+      <div class="section-header">
+        <div class="label">Athletes</div>
+        <button class="btn btn-orange btn-sm" onclick="toggleNewForm()">+ Add</button>
+      </div>
+      <div id="new-ath-panel" style="display:none" class="new-ath-panel">
+        <div style="font-family:var(--semi);font-size:14px;font-weight:600;margin-bottom:.85rem">New athlete</div>
+        <div class="field"><label>Full name</label><input id="na-name" placeholder="Jake Martinez"></div>
+        <div class="field"><label>Position / level</label><input id="na-meta" placeholder="RHP · 16u"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-orange" style="flex:1" onclick="createAthlete()">Create</button>
+          <button class="btn btn-ghost" onclick="toggleNewForm()">Cancel</button>
+        </div>
+      </div>
+      <div class="athlete-list" id="athlete-list">
+        <div class="loading"><div class="spinner"></div><div class="loading-text">Loading athletes...</div></div>
+      </div>
+    </div>
+
+    <div id="editor-wrap" style="display:none">
+      <div class="editor-card">
+        <div class="editor-athlete-name" id="editor-ath-name"></div>
+
+        <div class="editor-section">
+          <div class="editor-section-title">Identity</div>
+          <div class="field"><label>Full name</label><input id="e-name"></div>
+          <div class="field"><label>Position / level</label><input id="e-meta" placeholder="RHP · 16u"></div>
+          <div class="label" style="margin-bottom:.4rem">Portal URL</div>
+          <div class="url-strip">
+            <span class="url-text" id="e-url"></span>
+            <span class="url-copy-btn" onclick="copyUrl()">Copy</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="editor-section">
+          <div class="editor-section-title">
+            Velocity log
+            <button class="add-row-btn" style="width:auto;padding:5px 12px;margin:0" onclick="addVeloRow()">+ Add session</button>
+          </div>
+          <div class="row-inputs" id="e-velo"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="editor-section">
+          <div class="editor-section-title">
+            Development focus
+            <button class="add-row-btn" style="width:auto;padding:5px 12px;margin:0" onclick="addFocusRow()">+ Add</button>
+          </div>
+          <div class="row-inputs" id="e-focus"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="editor-section">
+          <div class="editor-section-title">
+            Drill assignments
+            <button class="add-row-btn" style="width:auto;padding:5px 12px;margin:0" onclick="addDrillRow()">+ Add drill</button>
+          </div>
+          <div class="row-inputs" id="e-drills"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="editor-section">
+          <div class="editor-section-title">
+            Session log
+            <button class="add-row-btn" style="width:auto;padding:5px 12px;margin:0" onclick="addSessionRow()">+ Add session</button>
+          </div>
+          <div class="row-inputs" id="e-sessions"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="editor-section">
+          <div class="editor-section-title">Coach notes</div>
+          <div class="field"><textarea id="e-notes" placeholder="Notes visible to athlete and parents..."></textarea></div>
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-orange" style="flex:1" onclick="saveAthlete()">Save changes</button>
+          <button class="btn btn-ghost" onclick="closeEditor()">Close</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAthlete()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+// ── CONFIG ──
+const SUPABASE_URL = 'https://lnjuiklsfuiwylyjdpqm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_V5i_2A4xF7JuxPl_oXaeBA_r7naO7F6';
+const COACH_PW = 'pitchingwrx2024'; // Change this!
+const FOCUS_COLORS = ['#f97316','#38bdf8','#22c55e','#a78bfa','#fbbf24','#f472b6'];
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let editingId = null;
+
+// ── UTILS ──
+function slugify(n){return n.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'')}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('view-'+id).classList.add('active')}
+function toast(msg='Saved'){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+// ── LOGIN ──
+document.getElementById('pw-input').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+function doLogin(){
+  if(document.getElementById('pw-input').value===COACH_PW){
+    document.getElementById('pw-err').style.display='none';
+    showView('dash');
+    loadDash();
+  } else {
+    document.getElementById('pw-err').style.display='block';
+  }
+}
+function logout(){showView('login');document.getElementById('pw-input').value=''}
+
+// ── DASHBOARD LOAD ──
+async function loadDash(){
+  const list=document.getElementById('athlete-list');
+  list.innerHTML='<div class="loading"><div class="spinner"></div><div class="loading-text">Loading...</div></div>';
+  const {data,error}=await sb.from('athletes').select('*').order('name');
+  if(error){list.innerHTML='<div class="err">Failed to load athletes.</div>';return}
+  renderAthList(data||[]);
+}
+
+function renderAthList(athletes){
+  const list=document.getElementById('athlete-list');
+  if(!athletes.length){list.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:1.5rem">No athletes yet — add one above.</div>';return}
+  list.innerHTML=athletes.map(a=>`
+    <div class="ath-card${editingId===a.id?' selected':''}" onclick="openEditor('${a.id}')">
+      <div class="ath-init">${initials(a.name)}</div>
+      <div class="ath-info">
+        <div class="ath-name">${a.name}</div>
+        <div class="ath-meta">${a.meta||'—'}</div>
+      </div>
+      <div class="ath-arrow">›</div>
+    </div>`).join('');
+}
+
+// ── NEW ATHLETE ──
+function toggleNewForm(){
+  const p=document.getElementById('new-ath-panel');
+  p.style.display=p.style.display==='none'?'block':'none';
+}
+async function createAthlete(){
+  const name=document.getElementById('na-name').value.trim();
+  const meta=document.getElementById('na-meta').value.trim();
+  if(!name) return;
+  const {data,error}=await sb.from('athletes').insert({name,meta,slug:slugify(name)}).select().single();
+  if(error){toast('Error creating athlete');return}
+  document.getElementById('na-name').value='';
+  document.getElementById('na-meta').value='';
+  toggleNewForm();
+  await loadDash();
+  openEditor(data.id);
+}
+
+// ── EDITOR ──
+async function openEditor(id){
+  editingId=id;
+  document.getElementById('editor-wrap').style.display='block';
+  document.getElementById('editor-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+
+  const [ath, velo, focus, drills, sessions] = await Promise.all([
+    sb.from('athletes').select('*').eq('id',id).single(),
+    sb.from('velo_sessions').select('*').eq('athlete_id',id).order('created_at'),
+    sb.from('development_focus').select('*').eq('athlete_id',id).order('sort_order'),
+    sb.from('drill_assignments').select('*').eq('athlete_id',id).order('sort_order'),
+    sb.from('session_log').select('*').eq('athlete_id',id).order('created_at')
+  ]);
+  const a=ath.data;
+
+  document.getElementById('editor-ath-name').textContent=a.name;
+  document.getElementById('e-name').value=a.name;
+  document.getElementById('e-meta').value=a.meta||'';
+  document.getElementById('e-notes').value=a.notes||'';
+  document.getElementById('e-url').textContent=location.origin+location.pathname+'?athlete='+a.slug;
+
+  const ev=document.getElementById('e-velo');ev.innerHTML='';
+  (velo.data||[]).forEach(v=>addVeloRow(v.session_date,v.mph,v.id));
+
+  const ef=document.getElementById('e-focus');ef.innerHTML='';
+  (focus.data||[]).forEach(f=>addFocusRow(f.focus_name,f.pct,f.id));
+
+  const ed=document.getElementById('e-drills');ed.innerHTML='';
+  (drills.data||[]).forEach(d=>addDrillRow(d.drill_text,d.drill_tag,d.id));
+
+  const es=document.getElementById('e-sessions');es.innerHTML='';
+  (sessions.data||[]).forEach(s=>addSessionRow(s.session_date,s.summary,s.id));
+
+  await loadDash();
+}
+
+function closeEditor(){editingId=null;document.getElementById('editor-wrap').style.display='none';loadDash()}
+
+// ── ROW BUILDERS ──
+function mkRm(fn){const b=document.createElement('button');b.className='rm-btn';b.textContent='×';b.onclick=fn;return b}
+
+function addVeloRow(date='',mph='',dbId=''){
+  const row=document.createElement('div');row.className='row-item';row.dataset.id=dbId;
+  row.innerHTML=`<input class="ri-date" placeholder="May 8" value="${date}"><input class="ri-narrow" placeholder="MPH" value="${mph}" type="number">`;
+  row.appendChild(mkRm(()=>row.remove()));
+  document.getElementById('e-velo').appendChild(row);
+}
+function addFocusRow(name='',pct='',dbId=''){
+  const row=document.createElement('div');row.className='row-item';row.dataset.id=dbId;
+  row.innerHTML=`<input class="ri-wide" placeholder="e.g. Hip-shoulder separation" value="${name}"><input class="ri-narrow" placeholder="%" value="${pct}" type="number">`;
+  row.appendChild(mkRm(()=>row.remove()));
+  document.getElementById('e-focus').appendChild(row);
+}
+function addDrillRow(text='',tag='',dbId=''){
+  const row=document.createElement('div');row.className='row-item';row.dataset.id=dbId;
+  row.innerHTML=`<input class="ri-wide" placeholder="Drill description" value="${text}"><input class="ri-med" placeholder="Sets/note" value="${tag||''}">`;
+  row.appendChild(mkRm(()=>row.remove()));
+  document.getElementById('e-drills').appendChild(row);
+}
+function addSessionRow(date='',summary='',dbId=''){
+  const row=document.createElement('div');row.className='row-item';row.dataset.id=dbId;
+  row.innerHTML=`<input class="ri-date" placeholder="May 8" value="${date}"><textarea class="ri-med" placeholder="Session summary...">${summary}</textarea>`;
+  row.appendChild(mkRm(()=>row.remove()));
+  document.getElementById('e-sessions').appendChild(row);
+}
+
+// ── SAVE ──
+async function saveAthlete(){
+  const name=document.getElementById('e-name').value.trim();
+  const meta=document.getElementById('e-meta').value.trim();
+  const notes=document.getElementById('e-notes').value.trim();
+  const slug=slugify(name);
+
+  await sb.from('athletes').update({name,meta,notes,slug,updated_at:new Date().toISOString()}).eq('id',editingId);
+
+  // Replace all child tables
+  await sb.from('velo_sessions').delete().eq('athlete_id',editingId);
+  await sb.from('development_focus').delete().eq('athlete_id',editingId);
+  await sb.from('drill_assignments').delete().eq('athlete_id',editingId);
+  await sb.from('session_log').delete().eq('athlete_id',editingId);
+
+  const veloRows=[...document.querySelectorAll('#e-velo .row-item')].map(r=>{
+    const ins=r.querySelectorAll('input');return{athlete_id:editingId,session_date:ins[0].value.trim(),mph:parseInt(ins[1].value)||0};
+  }).filter(v=>v.session_date&&v.mph);
+  if(veloRows.length) await sb.from('velo_sessions').insert(veloRows);
+
+  const focusRows=[...document.querySelectorAll('#e-focus .row-item')].map((r,i)=>{
+    const ins=r.querySelectorAll('input');return{athlete_id:editingId,focus_name:ins[0].value.trim(),pct:parseInt(ins[1].value)||0,sort_order:i};
+  }).filter(f=>f.focus_name);
+  if(focusRows.length) await sb.from('development_focus').insert(focusRows);
+
+  const drillRows=[...document.querySelectorAll('#e-drills .row-item')].map((r,i)=>{
+    const ins=r.querySelectorAll('input');return{athlete_id:editingId,drill_text:ins[0].value.trim(),drill_tag:ins[1].value.trim(),sort_order:i};
+  }).filter(d=>d.drill_text);
+  if(drillRows.length) await sb.from('drill_assignments').insert(drillRows);
+
+  const sessionRows=[...document.querySelectorAll('#e-sessions .row-item')].map(r=>{
+    const date=r.querySelector('input').value.trim();
+    const summary=r.querySelector('textarea').value.trim();
+    return{athlete_id:editingId,session_date:date,summary};
+  }).filter(s=>s.session_date&&s.summary);
+  if(sessionRows.length) await sb.from('session_log').insert(sessionRows);
+
+  document.getElementById('e-url').textContent=location.origin+location.pathname+'?athlete='+slug;
+  document.getElementById('editor-ath-name').textContent=name;
+  toast('Changes saved ✓');
+  loadDash();
+}
+
+async function deleteAthlete(){
+  if(!confirm('Delete this athlete? This cannot be undone.')) return;
+  await sb.from('athletes').delete().eq('id',editingId);
+  closeEditor();
+  toast('Athlete deleted');
+}
+
+function copyUrl(){
+  navigator.clipboard.writeText(document.getElementById('e-url').textContent).then(()=>{
+    const el=document.querySelector('.url-copy-btn');el.textContent='Copied!';setTimeout(()=>el.textContent='Copy',1800);
+  });
+}
+
+// ── PORTAL ──
+async function loadPortal(slug){
+  const body=document.getElementById('portal-body');
+
+  const {data:ath}=await sb.from('athletes').select('*').eq('slug',slug).single();
+  if(!ath){body.innerHTML='<div class="empty-state"><div class="empty-icon">⚾</div><div class="empty-text">Athlete not found.</div></div>';return}
+
+  const [velo,focus,drills,sessions]=await Promise.all([
+    sb.from('velo_sessions').select('*').eq('athlete_id',ath.id).order('created_at'),
+    sb.from('development_focus').select('*').eq('athlete_id',ath.id).order('sort_order'),
+    sb.from('drill_assignments').select('*').eq('athlete_id',ath.id).order('sort_order'),
+    sb.from('session_log').select('*').eq('athlete_id',ath.id).order('created_at',{ascending:false})
+  ]);
+
+  if(ath.updated_at){
+    const d=new Date(ath.updated_at);
+    document.getElementById('p-updated').textContent='Updated '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  }
+
+  // Build tabs
+  const tabs=[];
+  tabs.push({id:'overview',label:'Overview'});
+  if(velo.data&&velo.data.length) tabs.push({id:'velo',label:'Velocity'});
+  if(focus.data&&focus.data.length) tabs.push({id:'focus',label:'Focus'});
+  if(drills.data&&drills.data.length) tabs.push({id:'drills',label:'Drills'});
+  if(sessions.data&&sessions.data.length) tabs.push({id:'log',label:'Log'});
+  if(ath.notes) tabs.push({id:'notes',label:'Notes'});
+
+  document.getElementById('portal-tabs').innerHTML=tabs.map((t,i)=>`<div class="ptab${i===0?' active':''}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</div>`).join('');
+
+  // Build panels
+  const maxV=velo.data&&velo.data.length?Math.max(...velo.data.map(v=>v.mph)):0;
+  const avgV=velo.data&&velo.data.length?Math.round(velo.data.reduce((s,v)=>s+v.mph,0)/velo.data.length):0;
+
+  const overviewHTML=`
+    <div class="hero-card">
+      <div class="hero-initials">${initials(ath.name)}</div>
+      <div class="hero-name">${ath.name}</div>
+      <div class="hero-meta">${ath.meta||''}</div>
+      <div class="status-badge badge-orange">⚡ PitchingWRX Athlete</div>
+    </div>
+    ${maxV?`<div class="stat-row">
+      <div class="stat-pill"><div class="stat-val">${maxV}<span>mph</span></div><div class="stat-lbl">Peak velo</div></div>
+      <div class="stat-pill"><div class="stat-val">${avgV}<span>mph</span></div><div class="stat-lbl">Avg velo</div></div>
+      <div class="stat-pill"><div class="stat-val">${velo.data.length}</div><div class="stat-lbl">Sessions</div></div>
+    </div>`:''}
+    ${focus.data&&focus.data.length?`<div class="card" style="margin-top:10px">
+      <div class="label" style="margin-bottom:.85rem">Top focus area</div>
+      ${(()=>{const f=focus.data[0];return`<div class="focus-row"><span class="focus-name">${f.focus_name}</span><span class="focus-pct" style="color:${FOCUS_COLORS[0]}">${f.pct}%</span></div><div class="focus-track"><div class="focus-fill" style="width:${f.pct}%;background:${FOCUS_COLORS[0]}"></div></div>`})()}
+    </div>`:''}`;
+
+  const veloHTML=velo.data&&velo.data.length?`
+    <div class="card">
+      <div class="label" style="margin-bottom:.85rem">Velocity tracking</div>
+      <div>${velo.data.slice().reverse().map(v=>`
+        <div class="velo-entry">
+          <span class="velo-date">${v.session_date}</span>
+          <div class="velo-bar-wrap"><div class="velo-bar" style="width:${Math.round((v.mph/maxV)*100)}%"></div></div>
+          <span class="velo-num">${v.mph}</span>
+        </div>`).join('')}
+      </div>
+      <div class="velo-peak-strip">
+        <div class="peak-item"><div class="peak-val">${maxV}</div><div class="peak-lbl">Peak mph</div></div>
+        <div class="peak-item"><div class="peak-val">${avgV}</div><div class="peak-lbl">Avg mph</div></div>
+        <div class="peak-item"><div class="peak-val">${velo.data.length}</div><div class="peak-lbl">Sessions</div></div>
+      </div>
+    </div>`:'<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">No velocity data yet.</div></div>';
+
+  const focusHTML=focus.data&&focus.data.length?`
+    <div class="card">
+      <div class="label" style="margin-bottom:.85rem">Development focus</div>
+      ${focus.data.map((f,i)=>`
+        <div class="focus-entry">
+          <div class="focus-row">
+            <span class="focus-name">${f.focus_name}</span>
+            <span class="focus-pct" style="color:${FOCUS_COLORS[i%FOCUS_COLORS.length]}">${f.pct}%</span>
+          </div>
+          <div class="focus-track"><div class="focus-fill" style="width:${f.pct}%;background:${FOCUS_COLORS[i%FOCUS_COLORS.length]}"></div></div>
+        </div>`).join('')}
+    </div>`:'';
+
+  const drillsHTML=drills.data&&drills.data.length?`
+    <div class="card">
+      <div class="label" style="margin-bottom:.85rem">Current drill assignments</div>
+      ${drills.data.map(d=>`
+        <div class="drill-entry">
+          <div class="drill-pip"></div>
+          <div class="drill-main">
+            <div class="drill-text">${d.drill_text}</div>
+            ${d.drill_tag?`<div class="drill-tag">${d.drill_tag}</div>`:''}
+          </div>
+        </div>`).join('')}
+    </div>`:'';
+
+  const logHTML=sessions.data&&sessions.data.length?`
+    <div class="card">
+      <div class="label" style="margin-bottom:.85rem">Session log</div>
+      ${sessions.data.map(s=>`
+        <div class="session-entry">
+          <div class="session-date">${s.session_date}</div>
+          <div class="session-text">${s.summary}</div>
+        </div>`).join('')}
+    </div>`:'';
+
+  const notesHTML=ath.notes?`
+    <div class="card">
+      <div class="label" style="margin-bottom:.85rem">Coach notes</div>
+      <div class="note-quote">${ath.notes}</div>
+      <div class="note-sig"><span class="note-dot"></span> Gaylon @ PitchingWRX</div>
+    </div>`:'';
+
+  body.innerHTML=`
+    <div class="tab-panel active" id="tab-overview">${overviewHTML}</div>
+    <div class="tab-panel" id="tab-velo">${veloHTML}</div>
+    <div class="tab-panel" id="tab-focus">${focusHTML}</div>
+    <div class="tab-panel" id="tab-drills">${drillsHTML}</div>
+    <div class="tab-panel" id="tab-log">${logHTML}</div>
+    <div class="tab-panel" id="tab-notes">${notesHTML}</div>`;
+}
+
+function switchTab(id){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
+}
+
+// ── INIT ──
+(async function(){
+  const slug=new URLSearchParams(location.search).get('athlete');
+  if(slug){
+    showView('portal');
+    await loadPortal(slug);
+  }
+})();
+</script>
+</body>
+</html>
